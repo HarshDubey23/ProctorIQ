@@ -5,10 +5,21 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/HarshDubey23/ProctorIQ/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/HarshDubey23/ProctorIQ/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
+[![ProctorIQ home page: browser-first, privacy-preserving exam integrity](docs/images/proctoriq-home.jpg)](https://proctoriq-exam.onrender.com)
+
 The browser finds 478 face landmarks (MediaPipe WASM) and classifies attention with a 27 KB ONNX
 model. Only small events like `{"event_type": "distracted", "timestamp_s": 12.5}` go to the
 server, which re-scores them itself and HMAC-signs the report, so editing a score in DevTools
 doesn't produce a valid report.
+
+## Why it is built this way
+
+| Problem with usual proctoring | What ProctorIQ does instead |
+|---|---|
+| Webcam video is streamed to a server and stored | Video is processed in a Web Worker in the student's browser and never leaves the device |
+| A cloud model needs a GPU and a fast connection | A 1D-CNN quantized to ~27 KB runs on ONNX Runtime Web, on any laptop |
+| The client could fake a good score | The client sends only events; the server keeps its own running score and signs the report with HMAC-SHA256, checked in constant time |
+| Raw landmark angles jitter frame to frame | Head pose from solvePnP is smoothed with a Kalman filter before classification |
 
 ## Try it
 
@@ -51,9 +62,19 @@ No keys are needed. Optional: `HF_API_TOKEN` enables AI question drafting in the
 
 ## How it works
 
-```
-Webcam → MediaPipe (478 landmarks) → head pose + eye openness → ONNX model ──events──► FastAPI
-                                                                                   re-score · HMAC sign · PDF
+```mermaid
+flowchart LR
+    subgraph DEVICE["Student's browser · video stays here"]
+        W["Webcam"] --> M["MediaPipe<br/>478 landmarks (WASM)"]
+        M --> F["Head pose (solvePnP + Kalman)<br/>eye openness (EAR)"]
+        F --> C["1D-CNN, ~27 KB ONNX"]
+    end
+    subgraph SERVER["FastAPI"]
+        S["Re-score events"] --> R["HMAC-signed report + PDF"]
+        H["Host dashboard<br/>live status per student"]
+    end
+    C -->|"events only, over WebSocket"| S
+    S --> H
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · scoring: [docs/SCORING.md](docs/SCORING.md).
@@ -69,6 +90,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · scoring: [docs/SCORING.
 The data is 200 **acted** 3-second clips from one 720p webcam, split by clip. That shows the
 classifier separates four acted states; it does **not** measure accuracy on other people,
 cameras or real exams. The raw clips aren't in the repo. Full benchmark: [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+<img src="docs/images/confusion_matrix.png" width="420" alt="Confusion matrix of the attention classifier on held-out clips">
 
 ## Tests
 
