@@ -32,6 +32,7 @@ async function seedEvents(sessionId: string, events: FlagEvent[], wsToken?: stri
 test.describe('Integrity & Tampering Resistance', () => {
   let sessionId: string;
   let wsToken: string;
+  let headers: Record<string, string>;
 
   test.beforeAll(async ({ request }) => {
     const createRes = await request.post(`${API_BASE}/api/sessions`, {
@@ -45,6 +46,7 @@ test.describe('Integrity & Tampering Resistance', () => {
     const body = await createRes.json();
     sessionId = body.id;
     wsToken = body.ws_token;
+    headers = { 'X-Session-Token': wsToken };
 
     await seedEvents(sessionId, [
       { event_type: 'focused', timestamp_s: 0.0, confidence: 0.95 },
@@ -54,10 +56,10 @@ test.describe('Integrity & Tampering Resistance', () => {
   });
 
   test('server computes a signed verdict from raw events', async ({ request }) => {
-    const reportRes = await request.get(`${API_BASE}/api/sessions/${sessionId}/report`);
+    const reportRes = await request.get(`${API_BASE}/api/sessions/${sessionId}/report`, { headers });
     expect(reportRes.status()).toBe(200);
 
-    const res = await request.get(`${API_BASE}/api/sessions/${sessionId}`);
+    const res = await request.get(`${API_BASE}/api/sessions/${sessionId}`, { headers });
     expect(res.status()).toBe(200);
     const session = await res.json();
     expect(session.verdict).not.toBeNull();
@@ -76,23 +78,24 @@ test.describe('Integrity & Tampering Resistance', () => {
 
   test('PATCH with forged score is rejected and server value prevails', async ({ request }) => {
     const patchRes = await request.patch(`${API_BASE}/api/sessions/${sessionId}`, {
+      headers,
       data: { quiz_score: 100, verdict: 'PASS' },
     });
     expect(patchRes.status()).toBe(422);
 
-    const getRes = await request.get(`${API_BASE}/api/sessions/${sessionId}`);
+    const getRes = await request.get(`${API_BASE}/api/sessions/${sessionId}`, { headers });
     const updated = await getRes.json();
     expect(updated.quiz_score).not.toBe(100);
   });
 
   test('report signing hash changes if events are tampered with', async ({ request }) => {
-    await request.get(`${API_BASE}/api/sessions/${sessionId}/report`);
+    await request.get(`${API_BASE}/api/sessions/${sessionId}/report`, { headers });
 
     const hashRes = await request.get(`${API_BASE}/api/verify/${sessionId}`);
     const { hash: originalHash } = await hashRes.json();
 
     await seedEvents(sessionId, [{ event_type: 'focused', timestamp_s: 999, confidence: 1.0 }], wsToken);
-    await request.get(`${API_BASE}/api/sessions/${sessionId}/report`);
+    await request.get(`${API_BASE}/api/sessions/${sessionId}/report`, { headers });
 
     const verifyTampered = await request.post(`${API_BASE}/api/verify`, {
       data: { session_id: sessionId, signature: originalHash },
@@ -104,13 +107,14 @@ test.describe('Integrity & Tampering Resistance', () => {
 
   test('server refuses PATCH with invalid verdict value', async ({ request }) => {
     const patchRes = await request.patch(`${API_BASE}/api/sessions/${sessionId}`, {
+      headers,
       data: { verdict: 'INVALID_VERDICT' },
     });
     expect(patchRes.status()).toBe(422);
   });
 
   test('constant-time comparison prevents timing side-channel', async ({ request }) => {
-    await request.get(`${API_BASE}/api/sessions/${sessionId}`);
+    await request.get(`${API_BASE}/api/sessions/${sessionId}`, { headers });
 
     const start = Date.now();
     await request.post(`${API_BASE}/api/verify`, {

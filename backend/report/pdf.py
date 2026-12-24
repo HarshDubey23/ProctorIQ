@@ -19,7 +19,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from backend.models.session import Session, SessionSummary, Verdict
+from backend.models.session import Session, Verdict
 from backend.report.signing import sign_session
 from backend.report.timeline import generate_timeline_image
 
@@ -159,7 +159,6 @@ def _build_styles() -> Any:
 
 def generate_session_pdf(
     session: Session,
-    recent_sessions: list[SessionSummary] | None = None,
 ) -> bytes:
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -288,37 +287,6 @@ def generate_session_pdf(
     story.append(Paragraph("The hash below guarantees that this report and its associated timeline events have not been modified. Any discrepancy in the event log or score will invalidate the verification check.", styles["PageSubtitle"]))
     story.append(Paragraph(f"<b>SHA-256 Hash:</b><br/>{signature}", styles["MonoText"]))
     story.append(Spacer(1, 10 * mm))
-
-    # Trends
-    story.append(Paragraph("Recent Performance Trend", styles["SectionTitle"]))
-    if recent_sessions:
-        trend_headers = ["Date", "Mode", "Score", "Verdict"]
-        trend_rows = []
-        for s in recent_sessions[:5]:
-            trend_rows.append(
-                [
-                    s.start.strftime("%Y-%m-%d %H:%M"),
-                    s.mode.upper(),
-                    str(round(s.final_score)) if s.final_score is not None else "—",
-                    s.verdict.value if s.verdict else "—",
-                ]
-            )
-        trend_table = Table([trend_headers] + trend_rows, colWidths=[doc.width * 0.4, doc.width * 0.2, doc.width * 0.2, doc.width * 0.2])
-        trend_table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F8FAFC")),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8),
-                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                    ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ]
-            )
-        )
-        story.append(trend_table)
-    else:
-        story.append(Paragraph("No historical session data available.", styles["Normal"]))
 
     story.append(PageBreak())
 

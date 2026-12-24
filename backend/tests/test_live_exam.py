@@ -265,7 +265,7 @@ class TestLiveSockets:
             assert member["display_name"] == "Asha"  # name from the server, not the query string
             assert member["flags"].get("tab_switch") == 2 and member["warnings"] == 1
             assert member["status"] == "disconnected"
-            session = client.get(f"/api/sessions/{s['session_id']}").json()
+            session = client.get(f"/api/sessions/{s['session_id']}", headers=_st(s)).json()
             assert all(e["timestamp_s"] < 60 for e in session["events"])  # server clock, not client's
 
     def test_socket_rejects_room_it_does_not_belong_to(self) -> None:

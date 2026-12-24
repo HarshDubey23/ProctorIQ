@@ -98,4 +98,24 @@ test.describe('Host Exam Flow', () => {
     await hostPage.close();
     await joinPage.close();
   });
+
+  test('student downloads their own signed report', async ({ page }) => {
+    const room = await createRoom(paper, 'Report E2E');
+    const post = (path: string, data: object, headers = {}) =>
+      page.request.post(`${API_BASE}/api/rooms/${room.room_id}${path}`, { data, headers });
+    const { session_id, student_token } = await (await post('/join', { display_name: 'Asha' })).json();
+    const headers = { 'X-Student-Token': student_token };
+    await post('/start', { session_id }, headers);
+    await post('/submit', { session_id, answers: { q1: 'Paris' } }, headers);
+
+    // The same keys the join and exam pages leave in this browser.
+    await page.addInitScript(([roomId, sessionId, token]) => {
+      localStorage.setItem(`exam_attempt_${roomId}`, JSON.stringify({ roomId, sessionId, token, displayName: 'Asha' }));
+      localStorage.setItem(`exam_started_${sessionId}`, '1');
+    }, [room.room_id, session_id, student_token]);
+    await page.goto(`/exam/${room.room_id}`);
+    const downloaded = page.waitForEvent('download');
+    await page.getByRole('button', { name: /download signed report/i }).click();
+    expect((await downloaded).suggestedFilename()).toBe(`proctoriq-${session_id.slice(0, 8)}.pdf`);
+  });
 });

@@ -122,7 +122,7 @@ class TestServerSideScoringOverride:
         fresh from the authoritative event list."""
         app = create_app()
         with TestClient(app) as client:
-            client.post("/api/sessions", json={
+            made = client.post("/api/sessions", json={
                 "id": "fresh-score-session",
                 "start": "2025-01-01T10:00:00Z",
                 "end": "2025-01-01T10:00:10Z",
@@ -147,7 +147,7 @@ class TestServerSideScoringOverride:
                 loop.close()
 
             # Fetch the session — final_score should still be None
-            get_resp = client.get("/api/sessions/fresh-score-session")
+            get_resp = client.get("/api/sessions/fresh-score-session", headers={"X-Session-Token": made.json()["ws_token"]})
             assert get_resp.status_code == 200
             data = get_resp.json()
             assert data["final_score"] is None
