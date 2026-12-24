@@ -169,7 +169,7 @@ All visual tokens (colors, fonts, shadows, borders) are defined in a single sour
 
 **Decision**: Verdicts and scores are server-computed from raw events and HMAC-SHA256 signed.
 
-**Rationale**: A PATCH to `/api/sessions/{id}` can update the session record, but the report includes a signature over the *server-computed* score, not the stored value. The verification endpoint re-computes the expected signature, so even if the database row is tampered with, the report authenticity check fails. This is the defense against the self-grading attack described in the E2E integrity regression tests.
+**Rationale**: Reading `/api/sessions/{id}` or its report needs the token of its creator, the student who joined, or the exam host, and exam sessions change only through `/api/rooms`. The report includes a signature over the *server-computed* score, not the stored value. The verification endpoint re-computes the expected signature, so even if the database row is tampered with, the report authenticity check fails. This is the defense against the self-grading attack described in the E2E integrity regression tests.
 
 ### 12. InMemoryStore Protocol vs Redis Backend
 

@@ -54,24 +54,25 @@ class TestPatchTamperResistance:
             "start": "2025-01-01T10:00:00Z",
             "mode": "exam",
         })
+        own = {"X-Session-Token": resp.json()["ws_token"]}
         assert resp.status_code == 201
 
-        verdict_resp = client.patch("/api/sessions/test-session", json={"verdict": "PASS"})
+        verdict_resp = client.patch("/api/sessions/test-session", headers=own, json={"verdict": "PASS"})
         assert verdict_resp.status_code == 422
 
-        score_resp = client.patch("/api/sessions/test-session", json={"final_score": 100.0})
+        score_resp = client.patch("/api/sessions/test-session", headers=own, json={"final_score": 100.0})
         assert score_resp.status_code == 422
 
-        events_resp = client.patch("/api/sessions/test-session", json={"events": []})
+        events_resp = client.patch("/api/sessions/test-session", headers=own, json={"events": []})
         assert events_resp.status_code == 422
 
-        bench_resp = client.patch("/api/sessions/test-session", json={
+        bench_resp = client.patch("/api/sessions/test-session", headers=own, json={
             "benchmark": {"model_latency_ms": 1.0, "inference_count": 1, "pca_latency_ms": 1.0, "total_events": 999},
         })
         assert bench_resp.status_code == 422
 
         # Verify none of the forbidden fields were set
-        get_resp = client.get("/api/sessions/test-session")
+        get_resp = client.get("/api/sessions/test-session", headers=own)
         data = get_resp.json()
         assert data["verdict"] is None
         assert data["final_score"] is None
@@ -80,23 +81,25 @@ class TestPatchTamperResistance:
 
     def test_patch_updates_mode(self, ctx: tuple[FastAPI, TestClient]) -> None:
         app, client = ctx
-        client.post("/api/sessions", json={
+        resp = client.post("/api/sessions", json={
             "id": "test-session2",
             "start": "2025-01-01T10:00:00Z",
             "mode": "exam",
         })
-        resp = client.patch("/api/sessions/test-session2", json={"mode": "self_test"})
+        own = {"X-Session-Token": resp.json()["ws_token"]}
+        resp = client.patch("/api/sessions/test-session2", headers=own, json={"mode": "self_test"})
         assert resp.status_code == 200
         assert resp.json()["mode"] == "self_test"
 
     def test_patch_updates_end(self, ctx: tuple[FastAPI, TestClient]) -> None:
         app, client = ctx
-        client.post("/api/sessions", json={
+        resp = client.post("/api/sessions", json={
             "id": "test-session3",
             "start": "2025-01-01T10:00:00Z",
             "mode": "exam",
         })
-        resp = client.patch("/api/sessions/test-session3", json={"end": "2025-01-01T11:00:00Z"})
+        own = {"X-Session-Token": resp.json()["ws_token"]}
+        resp = client.patch("/api/sessions/test-session3", headers=own, json={"end": "2025-01-01T11:00:00Z"})
         assert resp.status_code == 200
         assert resp.json()["end"] is not None
 
@@ -109,13 +112,14 @@ class TestReportScoreIntegrity:
             "start": "2025-01-01T10:00:00Z",
             "mode": "exam",
         })
+        own = {"X-Session-Token": resp.json()["ws_token"]}
         assert resp.status_code == 201
 
         # Attempt to tamper
-        client.patch("/api/sessions/integrity-session", json={"final_score": 100.0, "end": "2025-01-01T10:00:10Z"})
+        client.patch("/api/sessions/integrity-session", headers=own, json={"final_score": 100.0, "end": "2025-01-01T10:00:10Z"})
 
         # final_score should NOT have been set (422 from PATCH, or ignored)
-        get_resp = client.get("/api/sessions/integrity-session")
+        get_resp = client.get("/api/sessions/integrity-session", headers=own)
         data = get_resp.json()
         assert data["final_score"] is None
 

@@ -7,19 +7,20 @@ import { API_BASE } from '../../lib/api';
 interface ResultsScreenProps {
   result: ExamResult | null;
   sessionId: string;
+  token: string;
   kickedReason?: string;
 }
 
 const fmt = (n: number | null | undefined, digits = 0) => (n == null ? '--' : n.toFixed(digits));
 
-export function ResultsScreen({ result, sessionId, kickedReason }: ResultsScreenProps) {
+export function ResultsScreen({ result, sessionId, token, kickedReason }: ResultsScreenProps) {
   const [downloading, setDownloading] = useState(false);
   const terminated = result?.status === 'terminated' || !!kickedReason;
 
   const download = async () => {
     setDownloading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/sessions/${sessionId}/report`);
+      const res = await fetch(`${API_BASE}/api/sessions/${sessionId}/report`, { headers: { 'X-Student-Token': token } });
       if (!res.ok) return;
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');

@@ -253,7 +253,7 @@ export function StudentExam({ attempt }: { attempt: ExamAttempt }) {
 
         {state === 'results' && (
           <div className="h-full overflow-y-auto">
-            <ResultsScreen result={result} sessionId={attempt.sessionId} kickedReason={kickedReason} />
+            <ResultsScreen result={result} sessionId={attempt.sessionId} token={attempt.token} kickedReason={kickedReason} />
           </div>
         )}
       </div>
