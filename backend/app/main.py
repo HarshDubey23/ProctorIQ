@@ -92,7 +92,6 @@ def create_app() -> FastAPI:
     from backend.app.api.collect import router as collect_router
     from backend.app.api.exam import router as exam_router
     from backend.app.api.health import router as health_router
-    from backend.app.api.hf_chat import router as hf_chat_router
     from backend.app.api.hosts import router as hosts_router
     from backend.app.api.model import router as model_router
     from backend.app.api.papers import router as papers_router
@@ -115,7 +114,6 @@ def create_app() -> FastAPI:
     app.include_router(accommodation_router, prefix="/api")
     app.include_router(collect_router, prefix="/api")
     app.include_router(health_router)
-    app.include_router(hf_chat_router, prefix="/api")
     app.include_router(hosts_router, prefix="/api")
     app.include_router(model_router, prefix="/api")
     app.include_router(papers_router, prefix="/api")
