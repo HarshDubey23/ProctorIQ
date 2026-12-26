@@ -20,7 +20,7 @@ test.describe('Self-Test Flow', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /self-test/i }).click();
     await page.waitForTimeout(500);
-    await expect(page.getByRole('img', { name: /aperture gauge/i }).first()).toBeVisible({ timeout: 10000 }).catch(() => {
+    await expect(page.getByRole('img', { name: /attention gauge/i }).first()).toBeVisible({ timeout: 10000 }).catch(() => {
       // gauge may not appear without real camera, but page navigated
     });
   });

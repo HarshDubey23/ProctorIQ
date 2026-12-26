@@ -100,7 +100,7 @@ export function ApertureGauge({
         width={size}
         height={size}
         role="img"
-        aria-label={`Aperture gauge: ${Math.round(openness * 100)}% open, ${attentionLabel}`}
+        aria-label={`Attention gauge: ${Math.round(openness * 100)}% open, ${attentionLabel}`}
         style={{ transform: 'rotate(-90deg)' }}
       >
         {showScore && score !== null ? (
@@ -137,7 +137,7 @@ export function ApertureGauge({
       width={size}
       height={size}
       role="img"
-      aria-label={`Aperture gauge: ${Math.round(openness * 100)}% open, ${attentionLabel}`}
+      aria-label={`Attention gauge: ${Math.round(openness * 100)}% open, ${attentionLabel}`}
       style={{ transform: 'rotate(-90deg)' }}
     >
       {blades.map((blade, i) => (
