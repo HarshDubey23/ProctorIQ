@@ -30,7 +30,7 @@ export function LandingScreen() {
   const cards = useMemo(() => [
     {
       title: "Live Gaze Tracking",
-      description: "Real-time head pose and eye aspect ratio estimates via MediaPipe. See your attention state reflected in the aperture.",
+      description: "Real-time head pose and eye aspect ratio estimates via MediaPipe. See your attention state reflected in the gauge.",
       colSpan: 2 as const,
       rowSpan: 1 as const,
       children: <LiveGaugePreview />,

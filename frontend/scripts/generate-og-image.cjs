@@ -3,7 +3,7 @@
  * Uses only Node built-ins (zlib for PNG compression).
  *
  * Replace with final artwork when available.
- * Colors match the Aperture Titanium light palette.
+ * Colors match the ProctorIQ titanium light palette.
  */
 
 const fs = require('fs');
@@ -75,7 +75,7 @@ function createPixelData() {
         raw[px + 3] = 255;
       }
 
-      // Simple rectangle to represent "aperture" motif
+      // Simple ring to represent the camera-iris gauge motif
       const cx = W / 2;
       const cy = H / 2 - 20;
       const r = 140;

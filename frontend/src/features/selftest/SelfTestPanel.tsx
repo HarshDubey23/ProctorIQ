@@ -126,7 +126,7 @@ export function SelfTestPanel() {
                   playsInline
                   muted
                   className="h-full w-full object-cover"
-                  aria-label="Webcam feed framed by aperture"
+                  aria-label="Webcam feed framed by the attention gauge"
                   style={{ transform: 'scaleX(-1)' }}
                 />
               </ApertureGauge>
@@ -245,7 +245,7 @@ export function SelfTestPanel() {
 
         <div className="absolute bottom-24 left-1/2 z-10 -translate-x-1/2 text-center pointer-events-none">
           <p className="font-sans text-sm max-w-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-            Look away. The aperture closes. Close your eyes — drowsy flag. Leave frame — absent flag.
+            Look away. The gauge closes. Close your eyes — drowsy flag. Leave frame — absent flag.
           </p>
         </div>
       </div>

@@ -23,9 +23,12 @@ doesn't produce a valid report.
 
 ## Try it
 
-**Live (frontend only):** https://proctoriq-exam.onrender.com → **Self-Test**. Allow the camera;
+**Live Self-Test (frontend only):** https://proctoriq-exam.onrender.com → **Self-Test**. Allow the camera;
 everything runs on your device.
-Exams, paper building and signed reports need the API, which isn't hosted yet. Run it locally:
+
+Exams, paper building and signed reports use the hosted API on that same live site.
+The API can take about a minute to wake after idle on Render's free tier. To run the
+full stack locally:
 
 ## Run it locally
 
